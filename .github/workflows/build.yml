@@ -5,21 +5,22 @@ jobs:
   build:
     runs-on: macos-14
     steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
-    - name: Setup Theos
-      run: |
-        export THEOS=$HOME/theos
-        git clone --recursive https://github.com/theos/theos.git $THEOS
-        curl -LO https://github.com/theos/sdks/archive/master.zip
-        unzip master.zip
-        mv sdks-master/iPhoneOS16.5.sdk $THEOS/sdks/
-    - name: Build Package
-      run: |
-        export THEOS=$HOME/theos
-        make package FINALPACKAGE=1
-    - name: Upload Deb
-      uses: actions/upload-artifact@v3
-      with:
-        name: Tweak-Deb
-        path: packages/*.deb
+      - name: Checkout code
+        uses: actions/checkout@v4
+      - name: Setup Theos
+        run: |
+          export THEOS=$HOME/theos
+          git clone --recursive https://github.com/theos/theos.git $THEOS
+          mkdir -p $THEOS/sdks
+          curl -L -o sdk.zip https://github.com/theos/sdks/archive/refs/heads/master.zip
+          unzip -q sdk.zip
+          mv sdks-master/iPhoneOS16.5.sdk $THEOS/sdks/
+      - name: Build Package
+        run: |
+          export THEOS=$HOME/theos
+          make package FINALPACKAGE=1
+      - name: Upload Deb
+        uses: actions/upload-artifact@v4
+        with:
+          name: Tweak-Deb
+          path: packages/*.deb
