@@ -1,18 +1,43 @@
 #include "MathUtils.hpp"
 
-Vector2 WorldToScreen(Vector3 worldPos, float* matrix, float screenWidth, float screenHeight) {
-    Vector2 screenPos = {0, 0};
-    float clipX = worldPos.x * matrix[0] + worldPos.y * matrix[4] + worldPos.z * matrix[8] + matrix[12];
-    float clipY = worldPos.x * matrix[1] + worldPos.y * matrix[5] + worldPos.z * matrix[9] + matrix[13];
-    float clipW = worldPos.x * matrix[3] + worldPos.y * matrix[7] + worldPos.z * matrix[11] + matrix[15];
-    
-    if (clipW < 0.1f) return screenPos;
-    
-    float ndcX = clipX / clipW;
-    float ndcY = clipY / clipW;
-    
-    screenPos.x = (screenWidth / 2.0f) * (ndcX + 1.0f);
-    screenPos.y = (screenHeight / 2.0f) * (1.0f - ndcY);
-    
-    return screenPos;
+#include <cstddef>
+#include <limits>
+
+namespace {
+
+// Multiplies a column-major 4x4 matrix by a homogeneous 4D column vector.
+void MultiplyMatrixVector(const float matrix[16], const float vector[4],
+                          float result[4]) {
+    for (std::size_t row = 0; row < 4; ++row) {
+        result[row] = 0.0f;
+        for (std::size_t column = 0; column < 4; ++column) {
+            result[row] += matrix[column * 4 + row] * vector[column];
+        }
+    }
+}
+
+} // namespace
+
+Vector2 ProjectToScreen(Vector3 worldPos, float* viewMatrix,
+                        float screenWidth, float screenHeight) {
+    const Vector2 invalidPosition = {0.0f, 0.0f};
+    if (viewMatrix == nullptr || screenWidth <= 0.0f || screenHeight <= 0.0f) {
+        return invalidPosition;
+    }
+
+    const float worldPosition[4] = {worldPos.x, worldPos.y, worldPos.z, 1.0f};
+    float clipPosition[4];
+    MultiplyMatrixVector(viewMatrix, worldPosition, clipPosition);
+
+    if (clipPosition[3] <= std::numeric_limits<float>::epsilon()) {
+        return invalidPosition;
+    }
+
+    const float ndcX = clipPosition[0] / clipPosition[3];
+    const float ndcY = clipPosition[1] / clipPosition[3];
+
+    return {
+        (ndcX + 1.0f) * (screenWidth * 0.5f),
+        (1.0f - ndcY) * (screenHeight * 0.5f)
+    };
 }

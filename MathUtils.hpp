@@ -4,6 +4,8 @@
 struct Vector2 { float x, y; };
 struct Vector3 { float x, y, z; };
 
-Vector2 WorldToScreen(Vector3 worldPos, float* matrix, float screenWidth, float screenHeight);
+// viewMatrix is a column-major 4x4 transform from world space to clip space.
+Vector2 ProjectToScreen(Vector3 worldPos, float* viewMatrix,
+                        float screenWidth, float screenHeight);
 
 #endif
