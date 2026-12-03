@@ -1,0 +1,9 @@
+Package: com.example.unityoverlay
+Name: UnityOverlay
+Version: 1.0.0
+Architecture: iphoneos-arm64
+Description: A minimal floating UI overlay.
+Maintainer: Developer
+Author: Developer
+Section: Tweaks
+Depends: mobilesubstrate
